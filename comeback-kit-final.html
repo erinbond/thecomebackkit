@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comeback Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d12;--surface:#17171f;--surface2:#1f1f29;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--border3:rgba(255,255,255,0.22);
+  --text:#ececec;--text2:#888;--text3:#484848;
+  --accent:#f5c843;
+  --dry-c:#f5c843;--dry-bg:rgba(245,200,67,0.1);
+  --conf-c:#5b9cf6;--conf-bg:rgba(91,156,246,0.1);
+  --sav-c:#f07878;--sav-bg:rgba(240,120,120,0.1);
+  --walk-c:#888;--walk-bg:rgba(136,136,136,0.09);
+  --success:#50c878;--success-bg:rgba(80,200,120,0.09);--success-border:rgba(80,200,120,0.2);
+  --info-c:#5b9cf6;--info-bg:rgba(91,156,246,0.09);--info-border:rgba(91,156,246,0.2);
+  --danger-c:#f07878;--danger-bg:rgba(240,120,120,0.09);--danger-border:rgba(240,120,120,0.2);
+  --warn-c:#f5c843;--warn-bg:rgba(245,200,67,0.09);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+
+/* HEADER */
+.hdr{padding:2.5rem 1.25rem 1.75rem;text-align:center;border-bottom:1px solid var(--border)}
+.hdr-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--text3);margin-bottom:0.5rem}
+.hdr-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.2rem,13vw,6.5rem);letter-spacing:0.05em;color:var(--text);line-height:0.95}
+.hdr-title em{color:var(--accent);font-style:normal}
+.hdr-sub{font-size:13px;color:var(--text2);margin-top:10px;max-width:380px;margin-left:auto;margin-right:auto;line-height:1.6}
+
+/* TABS */
+.tab-bar{display:flex;overflow-x:auto;justify-content:center;padding:0 1rem;border-bottom:1px solid var(--border);gap:0;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:10}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:14px 15px 12px;cursor:pointer;white-space:nowrap;transition:color 0.15s;flex-shrink:0}
+.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+
+/* WRAP */
+.wrap{max-width:700px;margin:0 auto;padding:1.5rem 1.25rem}
+.panel{display:none}.panel.on{display:block}
+.intro{font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.65}
+
+/* CHIPS */
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.chip{background:none;border:1px solid var(--border2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:5px 13px;border-radius:100px;cursor:pointer;transition:all 0.15s}
+.chip.on{background:var(--dry-bg);color:var(--accent);border-color:rgba(245,200,67,0.3)}
+
+/* ACCORDION */
+.acc{border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;background:var(--surface)}
+.acc-btn{width:100%;background:none;border:none;padding:14px 16px;text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:background 0.15s}
+.acc-btn:hover{background:var(--surface2)}
+.acc-icon{color:var(--text3);font-size:22px;line-height:1;flex-shrink:0}
+.acc-body{padding:4px 16px 14px;border-top:1px solid var(--border)}
+
+/* RESPONSE ROWS */
+.rrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)}
+.rrow:last-child{border-bottom:none}
+.rbadge{font-size:10px;font-weight:600;padding:2px 9px;border-radius:100px;white-space:nowrap;flex-shrink:0;margin-top:3px;letter-spacing:0.03em}
+.bdry{background:var(--dry-bg);color:var(--dry-c)}
+.bconf{background:var(--conf-bg);color:var(--conf-c)}
+.bsav{background:var(--sav-bg);color:var(--sav-c)}
+.bwlk{background:var(--walk-bg);color:var(--walk-c)}
+.rtext{font-size:14px;color:var(--text);line-height:1.5}
+
+/* UNIVERSAL */
+.uitem{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+
+/* INTEL */
+.intel-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:10px}
+.intel-num{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.intel-head{font-size:16px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.3}
+.intel-body{font-size:13px;color:var(--text2);line-height:1.7}
+.intel-body strong{color:var(--text);font-weight:500}
+.intel-body em{font-style:italic}
+.callout{border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:10px}
+.c-info{background:var(--info-bg);color:var(--info-c);border:1px solid var(--info-border)}
+.c-good{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.c-warn{background:var(--warn-bg);color:var(--warn-c)}
+
+/* DO / DON'T GRID */
+.dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dd-col{border-radius:8px;padding:10px 12px}
+.dd-do{background:var(--success-bg);border:1px solid var(--success-border)}
+.dd-dont{background:var(--danger-bg);border:1px solid var(--danger-border)}
+.dd-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px}
+.dd-do .dd-label{color:var(--success)}
+.dd-dont .dd-label{color:var(--danger-c)}
+.dd-item{font-size:12px;line-height:1.6;padding:2px 0;color:var(--text2)}
+@media(max-width:420px){.dd-grid{grid-template-columns:1fr}}
+
+/* RECOVERY */
+.rec-row{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.rec-pill{font-size:10px;font-weight:600;padding:2px 9px;border-radius:100px;white-space:nowrap;flex-shrink:0;margin-top:2px;letter-spacing:0.03em}
+.rec-use{background:var(--success-bg);color:var(--success)}
+.rec-avoid{background:var(--danger-bg);color:var(--danger-c)}
+.rec-text{font-size:13px;color:var(--text);line-height:1.5}
+
+/* PRACTICE */
+.score-bar{display:flex;gap:10px;justify-content:center;margin-bottom:1.1rem}
+.sbox{background:var(--surface2);border-radius:10px;padding:10px 24px;text-align:center;min-width:80px}
+.snum{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--accent);line-height:1}
+.slbl{font-size:10px;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-top:2px}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem 1.25rem;margin-bottom:1rem;text-align:center}
+.plabel{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:0.75rem}
+.pinsult{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.5rem,5.5vw,2.4rem);color:var(--text);letter-spacing:0.03em;line-height:1.2;margin-bottom:1.25rem;min-height:3rem}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#111;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 22px;border-radius:100px;border:none;cursor:pointer;transition:opacity 0.15s}
+.btn:hover{opacity:0.85}
+.btn-o{background:none;border:1px solid var(--border2);color:var(--text)}
+.btn-o:hover{background:var(--surface2);opacity:1}
+.presponses{margin-top:0.25rem}
+.presponses.hidden{display:none}
+
+/* BYSTANDER */
+.by-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.by-head{font-size:14px;font-weight:500;color:var(--text);padding:14px 16px 4px}
+.by-body{font-size:13px;color:var(--text2);padding:0 16px 14px;line-height:1.7}
+.by-body strong{color:var(--text);font-weight:500}
+.step-row{display:flex;gap:12px;align-items:flex-start;padding:7px 16px}
+.step-row:last-child{padding-bottom:14px}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--info-bg);border:1px solid var(--info-border);color:var(--info-c);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-text{font-size:13px;color:var(--text2);line-height:1.6}
+.step-text strong{color:var(--text);font-weight:500}
+
+/* SAFETY */
+.sitem{padding:11px 14px;border:1px solid var(--border);border-left:2px solid var(--danger-c);border-radius:0 10px 10px 0;background:var(--surface);margin-bottom:8px;font-size:14px;color:var(--text);line-height:1.5}
+.snote{background:var(--success-bg);border:1px solid var(--success-border);border-radius:10px;padding:14px 16px;font-size:14px;color:var(--success);line-height:1.65;margin-top:8px}
+
+/* FOOTER */
+footer{text-align:center;padding:2rem 1rem;font-size:12px;color:var(--text3);border-top:1px solid var(--border);margin-top:1rem}
+.no-results{color:var(--text3);font-size:13px;font-style:italic}
+
+/* STYLE LEGEND */
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-eyebrow">Middle school survival guide</div>
+  <div class="hdr-title">COME<em>BACK</em><br>KIT</div>
+  <div class="hdr-sub">What to say, how to say it, and the actual science behind why it works.</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab on" onclick="switchTab(this,'intel')">How it works</button>
+  <button class="tab" onclick="switchTab(this,'browse')">Browse by insult</button>
+  <button class="tab" onclick="switchTab(this,'universal')">Universal burns</button>
+  <button class="tab" onclick="switchTab(this,'practice')">Practice mode</button>
+  <button class="tab" onclick="switchTab(this,'bystander')">When you see it happen</button>
+  <button class="tab" onclick="switchTab(this,'safety')">When to get help</button>
+</div>
+
+<div class="wrap">
+
+  <!-- HOW IT WORKS -->
+  <div class="panel on" id="panel-intel">
+    <p class="intro">Here's the actual science behind why some responses work and others backfire. This stuff is real — and kind of wild.</p>
+
+    <div class="intel-card">
+      <div class="intel-num">Finding 01</div>
+      <div class="intel-head">Bullies are literally hunting for a reaction</div>
+      <div class="intel-body">
+        Research shows that seeing someone get visibly upset — cry, blush, snap back, freeze — is the <strong>reward</strong> bullying is designed to get. It's not really about you. It's about the feeling of power that comes from making someone react.<br><br>
+        When you give zero visible reaction, you remove the reward entirely. The whole thing just doesn't work. And a bully with no reward will move on, because there's no point.
+      </div>
+      <div class="callout c-info">Think of it like a video game where the bully is trying to score points. Your reaction is the points. No reaction = no score = game over.</div>
+    </div>
+
+    <div class="intel-card">
+      <div class="intel-num">Finding 02</div>
+      <div class="intel-head">Bullies choose their targets on purpose</div>
+      <div class="intel-body">
+        Psychologists have found that after about age 7, bullies don't just pick on anyone. They <strong>test people</strong> to see who makes a satisfying target — basically shopping for someone who will react, look scared, or have no one to back them up.<br><br>
+        A kid who responds calmly, a little drily, and walks away? That kid is a terrible target. The bully will mentally cross them off the list.
+      </div>
+      <div class="callout c-good">You don't have to be fearless. You just have to <em>look</em> like you are. Research shows that projecting confidence — even if it's fake at first — actually works.</div>
+    </div>
+
+    <div class="intel-card">
+      <div class="intel-num">Finding 03</div>
+      <div class="intel-head">The worst thing you can do is get visibly upset — but the second-worst is going full attack mode</div>
+      <div class="intel-body">
+        Both reactions hand the bully something. Getting upset tells them it worked. Getting aggressive gives them an excuse to escalate and makes <em>you</em> look like the problem.<br><br>
+        The sweet spot research backs up: <strong>unemotional, unbothered, and slightly pointed.</strong> You're not defending yourself. You're not attacking. You're just observing — like the bully is a mildly interesting science experiment.
+      </div>
+      <div class="dd-grid">
+        <div class="dd-col dd-dont">
+          <div class="dd-label">Avoid</div>
+          <div class="dd-item">Crying or looking crushed</div>
+          <div class="dd-item">Yelling or threatening back</div>
+          <div class="dd-item">Explaining yourself</div>
+          <div class="dd-item">Begging them to stop</div>
+          <div class="dd-item">Going nuclear with insults</div>
+        </div>
+        <div class="dd-col dd-do">
+          <div class="dd-label">Works</div>
+          <div class="dd-item">Calm, dry tone</div>
+          <div class="dd-item">Short responses</div>
+          <div class="dd-item">Turning it back on them</div>
+          <div class="dd-item">Walking away clean</div>
+          <div class="dd-item">Looking genuinely unbothered</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px">But what if you can't help it and you DO react?</div>
+        <div class="intel-body">
+          It happens. Hearts pound. Faces go red. Eyes water. Your body doesn't always check in with your brain first — and that's just being human, not a failure.<br><br>
+          Here's the thing: <strong>the reaction isn't the loss. What you do next is what matters.</strong><br><br>
+          If you cry, blush, or visibly flinch — don't explain it, don't apologize for it, and don't run. The worst thing you can do is let them see it <em>knocked you down</em>. The best thing you can do is let them see it <em>didn't stop you</em>.<br><br>
+          Acknowledge it flatly and keep moving. That's the recovery move — and honestly, it can land even harder than not reacting at all, because the bully expected you to fall apart. You didn't.
+        </div>
+        <div class="callout c-info" style="margin-bottom:10px">When your reaction happens anyway, try one of these — delivered as flatly as possible:</div>
+        <div class="rec-row">
+          <span class="rec-pill rec-use">Use</span>
+          <span class="rec-text">"Yep." [pause] "Anyway." [walk away]</span>
+        </div>
+        <div class="rec-row">
+          <span class="rec-pill rec-use">Use</span>
+          <span class="rec-text">"Look at that, I'm human." [keep moving]</span>
+        </div>
+        <div class="rec-row">
+          <span class="rec-pill rec-use">Use</span>
+          <span class="rec-text">"Noted." [breathe, leave — don't rush]</span>
+        </div>
+        <div class="rec-row">
+          <span class="rec-pill rec-use">Use</span>
+          <span class="rec-text">[Say nothing. Hold eye contact for one beat. Walk away slowly.]</span>
+        </div>
+        <div class="rec-row" style="margin-top:6px">
+          <span class="rec-pill rec-avoid">Avoid</span>
+          <span class="rec-text">"Sorry, I'm not crying—" [now they know they won]</span>
+        </div>
+        <div class="rec-row">
+          <span class="rec-pill rec-avoid">Avoid</span>
+          <span class="rec-text">Running away fast [reads as escape, confirms the hit]</span>
+        </div>
+        <div class="rec-row">
+          <span class="rec-pill rec-avoid">Avoid</span>
+          <span class="rec-text">Explaining why you reacted [gives them more to work with]</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="intel-card">
+      <div class="intel-num">Finding 04</div>
+      <div class="intel-head">Bullying is about the bully — not you</div>
+      <div class="intel-body">
+        This sounds like something adults say to be nice, but there's real research behind it. Bullies typically act out because of their <strong>own insecurity, need for control, or stuff going on at home.</strong> They need to feel powerful, and they get that by making someone else feel small.<br><br>
+        This is also why the best comebacks turn the lens back on the bully — suddenly <em>they're</em> the one who looks weird for caring so much about your clothes, or your body, or your friend group. You flip the script: you're not the subject of scrutiny anymore. They are.
+      </div>
+      <div class="callout c-info">"Interesting hobby, caring this much about how I look." — This doesn't argue with the insult at all. It just makes the bully seem like the strange one. That's the move.</div>
+    </div>
+
+    <div class="intel-card">
+      <div class="intel-num">Finding 05</div>
+      <div class="intel-head">Practice actually helps</div>
+      <div class="intel-body">
+        Clinicians who work with kids on this stuff say that <strong>practicing responses out loud</strong> — even just in your room — makes them way easier to use when your heart is pounding and your brain goes blank. Muscle memory works for words too.<br><br>
+        That's what Practice Mode is for. Run through it a few times. Pick one or two responses that feel like <em>you</em> and own those. You don't need to memorize all of them — you just need to have a few in your back pocket that feel natural.
+      </div>
+    </div>
+  </div>
+
+  <!-- BROWSE -->
+  <div class="panel" id="panel-browse">
+    <div class="chip-row" id="cat-chips"></div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--dry-c)"></div>Dry</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--conf-c)"></div>Confident</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--sav-c)"></div>Savage</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--walk-c)"></div>Walk away</div>
+    </div>
+    <div id="acc-list"></div>
+  </div>
+
+  <!-- UNIVERSAL -->
+  <div class="panel" id="panel-universal">
+    <p class="intro">When you don't know what to say — or it's just not worth the energy — any of these work on almost any insult. Pick a couple that feel like you and commit to them.</p>
+    <div id="univ-list"></div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="panel" id="panel-practice">
+    <p class="intro">A random insult appears. Think about how you'd respond — then tap Reveal to see the options. Run through this a few times so the words feel natural when you need them for real.</p>
+    <div class="score-bar">
+      <div class="sbox"><div class="snum" id="sc-rounds">0</div><div class="slbl">rounds</div></div>
+    </div>
+    <div class="pcard">
+      <div class="plabel">Someone says to you...</div>
+      <div class="pinsult" id="p-insult">Ready when you are.</div>
+      <div class="btn-row">
+        <button class="btn" id="p-start" onclick="startPractice()">Start practice</button>
+        <button class="btn btn-o" id="p-reveal" style="display:none" onclick="revealPractice()">Reveal responses</button>
+      </div>
+    </div>
+    <div class="presponses hidden" id="p-responses"></div>
+    <div class="btn-row" id="p-next-row" style="display:none;margin-top:0.75rem">
+      <button class="btn btn-o" onclick="nextPractice()">Next insult &rarr;</button>
+    </div>
+  </div>
+
+  <!-- BYSTANDER -->
+  <div class="panel" id="panel-bystander">
+    <p class="intro">One of the strongest findings in bullying research: <strong>when even one bystander speaks up, bullying often stops.</strong> The bully loses their audience. The target feels less alone. Everyone watching sees that staying silent isn't the only option.</p>
+
+    <div class="by-card">
+      <div class="by-head">Why bystanders have more power than they think</div>
+      <div class="by-body">Bullies almost always perform for an audience. The people watching — even silently — are part of what makes it feel powerful. When that audience stops being passive, the whole dynamic shifts. You don't have to be a hero. You just have to not be furniture.</div>
+    </div>
+
+    <div class="by-card">
+      <div class="by-head">What you can actually do</div>
+      <div class="step-row"><div class="step-num">1</div><div class="step-text"><strong>Don't perform for the bully.</strong> Laughing along, even nervously, tells them it's working and that the crowd is with them. Just go neutral — don't react to the bully at all.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div class="step-text"><strong>Check in after, not during.</strong> A "hey, you good?" later that day goes further than you'd think. It breaks the isolation the bully is counting on. You don't have to make a scene to make a difference.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div class="step-text"><strong>If it's safe, say something simple.</strong> You don't need a speech. "That was uncalled for" or "leave them alone" is enough to break the spell. One person who doesn't play along changes the math for the bully.</div></div>
+      <div class="step-row"><div class="step-num">4</div><div class="step-text"><strong>Try the redirect.</strong> Walk up to the person being targeted and say "hey, come with me" — and just physically remove them from the situation. No confrontation needed. Just an exit.</div></div>
+      <div class="step-row"><div class="step-num">5</div><div class="step-text"><strong>If it keeps happening, tell someone.</strong> You're not snitching on your own behalf — you're going to bat for someone else. That's completely different. Adults can handle the follow-up; you just have to flag it.</div></div>
+    </div>
+
+    <div class="by-card">
+      <div class="by-head">What not to do as a bystander</div>
+      <div class="by-body">
+        <strong>Don't try to out-insult the bully on behalf of the target.</strong> It can escalate things and put both of you at more risk.<br><br>
+        <strong>Don't make it a big public thing if you don't have to.</strong> A quiet word after the fact often works better than a face-off in front of everyone.<br><br>
+        <strong>Don't assume someone is fine just because they're not visibly upset.</strong> People get very good at performing okay.
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFETY -->
+  <div class="panel" id="panel-safety">
+    <p class="intro">Comebacks are the right tool for low-stakes teasing. Here's when to skip them entirely and get a real adult involved.</p>
+    <div class="sitem">The situation feels like it might turn physical</div>
+    <div class="sitem">You're alone and outnumbered</div>
+    <div class="sitem">The person seems genuinely out of control or threatening</div>
+    <div class="sitem">It's happening online — screenshot everything and show a trusted adult</div>
+    <div class="sitem">It's the same person, every single day — that's not teasing, that's bullying, and you deserve real backup</div>
+    <div class="sitem">Someone is pressuring you to do something that doesn't feel right</div>
+    <div class="snote">Asking for help when things are serious is always the smart play. It's never weak — it's exactly what a trusted adult is for.</div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer>Made with love for the middle school years &mdash; share freely.</footer>
+
+<script>
+const S={dry:{l:'Dry',c:'bdry'},conf:{l:'Confident',c:'bconf'},savage:{l:'Savage',c:'bsav'},walk:{l:'Walk away',c:'bwlk'}};
+
+const DATA=[
+  {id:'looks',label:'Appearance',insults:[
+    {phrase:'"You\'re ugly" / "You look weird"',responses:[
+      {t:"You seem really invested in this for someone I barely know.",s:'dry'},
+      {t:"Bold of you to think your opinion on that was required.",s:'conf'},
+      {t:"Interesting hobby, caring this much about how I look.",s:'savage'},
+      {t:"[Stare blankly. Count to three. Walk away.]",s:'walk'},
+    ]},
+    {phrase:'"You dress so weird" / "Your outfit is dumb"',responses:[
+      {t:"I didn't ask, but I'll file that away.",s:'dry'},
+      {t:"Weird how much time you spend thinking about my clothes.",s:'conf'},
+      {t:"And yet here you are, still thinking about it.",s:'savage'},
+    ]},
+    {phrase:'"You\'re so fat" / "You\'re so skinny"',responses:[
+      {t:"Weird hobby, cataloguing other people's bodies.",s:'dry'},
+      {t:"You seem more invested in my body than I am. That's a little weird.",s:'conf'},
+      {t:"My body didn't ask for a TripAdvisor review.",s:'savage'},
+      {t:"[Turn and walk. This one doesn't deserve a word.]",s:'walk'},
+    ]},
+  ]},
+  {id:'smarts',label:'Intelligence',insults:[
+    {phrase:'"You\'re so dumb" / "You\'re stupid"',responses:[
+      {t:"I'll let my grades know.",s:'dry'},
+      {t:"Coming from you, I'll take my chances.",s:'conf'},
+      {t:"Still waiting for this to affect me.",s:'savage'},
+      {t:"[Turn. Leave. Done.]",s:'walk'},
+    ]},
+    {phrase:'"You\'re such a nerd" / "You\'re such a geek"',responses:[
+      {t:"Yeah, being good at things is a real burden. I manage.",s:'dry'},
+      {t:"Yeah, effort does that.",s:'conf'},
+      {t:"Is that supposed to make me feel bad?",s:'savage'},
+    ]},
+    {phrase:'"You think you\'re so smart"',responses:[
+      {t:"I mean... I'm not going to argue with that.",s:'dry'},
+      {t:"I work hard, yeah.",s:'conf'},
+      {t:"What a strange thing to be annoyed by.",s:'savage'},
+    ]},
+  ]},
+  {id:'social',label:'Social life',insults:[
+    {phrase:'"You have no friends" / "Nobody likes you"',responses:[
+      {t:"And yet here you are, spending time on me. That's kind of sweet.",s:'dry'},
+      {t:"You've clearly been thinking about my social life more than I have.",s:'conf'},
+      {t:"Weird hill to die on.",s:'savage'},
+      {t:"[Smile. Turn. Leave.]",s:'walk'},
+    ]},
+    {phrase:'"You\'re such a loser"',responses:[
+      {t:"I've been called worse by people who mattered more.",s:'dry'},
+      {t:"I'll survive.",s:'conf'},
+      {t:"Thanks for the update.",s:'savage'},
+    ]},
+    {phrase:'"You\'re so desperate"',responses:[
+      {t:"Lot of effort to put into someone you claim not to care about.",s:'dry'},
+      {t:"You seem a lot more invested in this than I am.",s:'conf'},
+      {t:"Bold read from someone I barely register.",s:'savage'},
+    ]},
+  ]},
+  {id:'skills',label:'Abilities',insults:[
+    {phrase:'"You suck at [sport / subject / activity]"',responses:[
+      {t:"Interesting that you're keeping score.",s:'dry'},
+      {t:"It's cute that you think your opinion changes anything.",s:'conf'},
+      {t:"You seem real invested in what I do. That's a lot of energy.",s:'savage'},
+    ]},
+    {phrase:'"You\'re terrible at everything"',responses:[
+      {t:"You must be exhausted keeping track of all that.",s:'dry'},
+      {t:"I really don't need your scorecard.",s:'conf'},
+      {t:"[No response. Just leave.]",s:'walk'},
+    ]},
+  ]},
+  {id:'general',label:'General',insults:[
+    {phrase:'"You\'re so weird" / "You\'re a freak"',responses:[
+      {t:"Yeah, I get that a lot from people I don't respect.",s:'dry'},
+      {t:"You say that like I haven't heard it from more interesting people.",s:'conf'},
+      {t:"I've been called worse by better.",s:'savage'},
+      {t:'"Okay." [Walk away.]',s:'walk'},
+    ]},
+    {phrase:'"You\'re so annoying"',responses:[
+      {t:"And yet you keep showing up. Interesting.",s:'dry'},
+      {t:"I'm not really doing this for your approval.",s:'conf'},
+      {t:"Weird thing to say to someone you don't have to talk to.",s:'savage'},
+    ]},
+    {phrase:'"You\'re such a baby" / "Don\'t cry"',responses:[
+      {t:"Right, because you clearly have your emotions very together.",s:'dry'},
+      {t:"Noted. I'll try to be more like you and just not feel anything.",s:'conf'},
+      {t:"[No response. Breathe and walk.]",s:'walk'},
+    ]},
+  ]},
+  {id:'family',label:'Family comments',insults:[
+    {phrase:'"Your mom / dad is so [insult]"',responses:[
+      {t:"Big swing. Missed though.",s:'dry'},
+      {t:"Going after someone's family. Bold choice when you're out of ideas.",s:'conf'},
+      {t:"That's the best you've got?",s:'savage'},
+      {t:"[Don't engage — it's designed to get a reaction.]",s:'walk'},
+    ]},
+    {phrase:'"Your family is so weird / poor / [other insult]"',responses:[
+      {t:"Cool. We like us.",s:'dry'},
+      {t:"The family angle. That's like page one of what not to say.",s:'conf'},
+      {t:"Bringing other people into this says more about you than them.",s:'savage'},
+      {t:"[Hard pass. Walk away — this one's designed to escalate.]",s:'walk'},
+    ]},
+  ]},
+  {id:'tryhard',label:'Trying too hard',insults:[
+    {phrase:'"You\'re trying so hard" / "You\'re so extra"',responses:[
+      {t:"Yeah, I put effort into things. Guilty.",s:'dry'},
+      {t:"Better than not trying at all.",s:'conf'},
+      {t:"The effort you're putting into criticizing effort is honestly impressive.",s:'savage'},
+    ]},
+    {phrase:'"You\'re so basic"',responses:[
+      {t:"I'm devastated that my taste is causing you this much distress.",s:'dry'},
+      {t:"Okay. I'm not taking style notes from you.",s:'conf'},
+      {t:"You seem way more bothered by this than I am. Interesting.",s:'savage'},
+    ]},
+    {phrase:'"You think you\'re better than everyone"',responses:[
+      {t:"Not better than everyone. Just better than this.",s:'dry'},
+      {t:"That's a lot of energy to spend on someone you think so little of.",s:'conf'},
+      {t:"Where did that come from?",s:'savage'},
+      {t:"[No response. Let them wonder.]",s:'walk'},
+    ]},
+  ]},
+];
+
+const UNIVERSAL=[
+  {t:"Okay, I'm going to need you to care less about this.",s:'dry'},
+  {t:"You've put so much thought into me. I'm almost flattered.",s:'dry'},
+  {t:"I didn't know you were keeping tabs. That's dedication.",s:'dry'},
+  {t:"I love how much I'm living rent-free in your head.",s:'savage'},
+  {t:"Is this working out for you so far?",s:'savage'},
+  {t:"You really came all the way over here for that.",s:'dry'},
+  {t:"Must be exhausting, having opinions about everyone.",s:'savage'},
+  {t:"Bold strategy. Let me know how it goes.",s:'dry'},
+  {t:"[No reaction. Literally nothing. Just blink and move on.]",s:'walk'},
+  {t:"I actually can't tell if you want my attention or my pity.",s:'savage'},
+];
+
+// Build all insults pool for practice
+const allInsults=[];
+DATA.forEach(c=>c.insults.forEach(ins=>allInsults.push(ins)));
+
+let activeCat='all', openId=null;
+let queue=[], qi=0, rounds=0;
+
+// Badge helper
+function badge(s){const c=S[s];return `<span class="rbadge ${c.c}">${c.l}</span>`}
+
+// Resp rows helper
+function respRows(arr){
+  return arr.map(r=>`<div class="rrow">${badge(r.s)}<span class="rtext">${r.t}</span></div>`).join('');
+}
+
+// Tab switching
+function switchTab(el,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('panel-'+id).classList.add('on');
+}
+
+// Cat chips
+function renderCatChips(){
+  const items=[{id:'all',label:'All topics'},...DATA.map(c=>({id:c.id,label:c.label}))];
+  document.getElementById('cat-chips').innerHTML=items.map(c=>
+    `<button class="chip${activeCat===c.id?' on':''}" onclick="setCat('${c.id}')">${c.label}</button>`
+  ).join('');
+}
+
+// Accordions
+function renderAccordions(){
+  const cats=activeCat==='all'?DATA:DATA.filter(c=>c.id===activeCat);
+  let html='';
+  cats.forEach(cat=>{
+    cat.insults.forEach((ins,i)=>{
+      const id=cat.id+i;
+      const open=openId===id;
+      html+=`<div class="acc">
+        <button class="acc-btn" onclick="toggleAcc('${id}')">
+          <span>${ins.phrase}</span>
+          <span class="acc-icon">${open?'&minus;':'+'}</span>
+        </button>
+        ${open?`<div class="acc-body">${respRows(ins.responses)}</div>`:''}
+      </div>`;
+    });
+  });
+  document.getElementById('acc-list').innerHTML=html||`<p class="no-results">No results.</p>`;
+}
+
+function setCat(id){activeCat=id;openId=null;renderCatChips();renderAccordions()}
+function toggleAcc(id){openId=openId===id?null:id;renderAccordions()}
+
+// Universal
+function renderUniversal(){
+  document.getElementById('univ-list').innerHTML=UNIVERSAL.map(r=>
+    `<div class="uitem">${badge(r.s)}<span class="rtext">${r.t}</span></div>`
+  ).join('');
+}
+
+// Practice
+function shuffle(a){return a.slice().sort(()=>Math.random()-0.5)}
+
+function startPractice(){
+  queue=shuffle(allInsults);qi=0;rounds=0;
+  document.getElementById('sc-rounds').textContent='0';
+  document.getElementById('p-start').style.display='none';
+  showPracticeCard();
+}
+
+function showPracticeCard(){
+  if(qi>=queue.length){queue=shuffle(allInsults);qi=0}
+  const ins=queue[qi];
+  document.getElementById('p-insult').textContent=ins.phrase.replace(/^"|"$/g,'');
+  document.getElementById('p-responses').innerHTML='';
+  document.getElementById('p-responses').classList.add('hidden');
+  document.getElementById('p-reveal').style.display='inline-flex';
+  document.getElementById('p-next-row').style.display='none';
+}
+
+function revealPractice(){
+  const ins=queue[qi];
+  document.getElementById('p-responses').innerHTML=`<div class="acc" style="background:var(--surface)">${respRows(ins.responses)}</div>`;
+  document.getElementById('p-responses').classList.remove('hidden');
+  document.getElementById('p-reveal').style.display='none';
+  document.getElementById('p-next-row').style.display='flex';
+}
+
+function nextPractice(){
+  qi++;rounds++;
+  document.getElementById('sc-rounds').textContent=rounds;
+  showPracticeCard();
+}
+
+// Init
+renderCatChips();
+renderAccordions();
+renderUniversal();
+</script>
+</body>
+</html>
